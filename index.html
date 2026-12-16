@@ -151,6 +151,16 @@ p.lead{font-size:13.5px;color:#5a6570;margin-bottom:14px;max-width:75ch}
 .src span{font-size:12.5px;color:#5a6570;line-height:1.5;display:block}
 ul.crit{margin:6px 0 0 18px;font-size:13.5px;color:#33404b;line-height:1.58}
 ul.crit b{color:#1d1d1f}
+/* limits */
+.limits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.lim{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid #e3e8ee;border-radius:14px;padding:9px 12px;background:#fafcfd}
+.lim small{display:block;font-size:11px;font-weight:700;color:#6b7683;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.lim b{font-size:16px;font-weight:800}
+.lim.full{border-color:#fed7aa;background:#fff7ed}
+.lim.full b{color:#c2410c}
+.lim button{border:1px solid #dfe5ec;background:#fff;border-radius:9px;padding:4px 9px;font-size:12px;font-weight:800;color:#0e7a44;cursor:pointer}
+.lim button:hover{background:#eef7f1;border-color:#0e7a44}
+@media (max-width:620px){.limits{grid-template-columns:1fr 1fr}}
 /* toast */
 .toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;width:min(520px,92vw)}
 .toast{background:#1f2a26;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.25);animation:tin .3s ease;text-align:center}
@@ -230,8 +240,16 @@ ul.crit b{color:#1d1d1f}
 </div>
 <p class="note"><b>Куда писать:</b> в ВК — в «Сообщения сообщества»; если в разделе «Подробная информация / Контакты» сообщества указана личка владельца или администратора — можно коротко продублировать туда (не в тот же день). На Авито — чат по объявлению. В Telegram — @username из профиля. В заметке лида помечайте, куда именно написали.<br><b>Совет:</b> не больше 20–30 новых сообщений в день. Начиная с 4-го сообщения человеку — только если он отвечает.</p>
 </div>
+<div class="card" style="margin-bottom:16px">
+<h3 style="font-size:15px;margin-bottom:2px">Лимиты рассылки на сегодня</h3>
+<p class="note" style="margin-top:2px">Считается автоматически: когда вы переводите лид в «Написал» или открываете для него шаблон. Норма в день: ВК 15, Telegram 5, MAX 3, Авито 15. При предупреждении платформы — стоп на 24–48 часов.</p>
+<div class="limits" id="limitRow"></div>
+</div>
 <h3 style="font-size:15px;margin:2px 0 10px">Первое сообщение — выберите вариант</h3>
 <div id="msgList"></div>
+<h3 style="font-size:15px;margin:20px 0 10px">Для Авито — первое сообщение без ссылки</h3>
+<p class="note" style="margin:0 0 10px">В первом сообщении на Авито ссылку не даём (её режет модерация) — присылаем только после ответа «интересно / покажите».</p>
+<div id="msgAvito"></div>
 <h3 style="font-size:15px;margin:20px 0 10px">Ответы и напоминания</h3>
 <div id="msgFollow"></div>
 </section>
@@ -401,6 +419,42 @@ var SETTINGS=storeGet('seller_settings_v1',{});
 function saveSettings(){storeSet('seller_settings_v1',SETTINGS)}
 var DEMO_DEFAULT='https://';
 
+/* ================= ЛИМИТЫ РАССЫЛКИ ================= */
+var OUTREACH_KEY='seller_outreach_log_v1';
+var LIMITS={vk:15,tg:5,max:3,avito:15};
+function outreachLog(){var o=storeGet(OUTREACH_KEY,{});if(!o||typeof o!=='object'||Array.isArray(o))o={};return o}
+function platformOf(l){
+ var src=String(l.source||''),link=String(l.link||'').toLowerCase();
+ if(/авито/i.test(src)||/avito\.ru/.test(link))return 'avito';
+ if(/telegram/i.test(src)||/t\.me\//.test(link)||/telegram\.me\//.test(link))return 'tg';
+ if(/max\.ru|max\.me/.test(link))return 'max';
+ if(/вконтакте/i.test(src)||/vk\.(com|ru)/.test(link))return 'vk';
+ return '';
+}
+function logOutreach(l){
+ var p=platformOf(l);if(!p)return;
+ var log=outreachLog(),day=todayISO(),key=String(l.company||l.id);
+ if(!log[day]||typeof log[day]!=='object')log[day]={};
+ if(!Array.isArray(log[day][p]))log[day][p]=[];
+ if(log[day][p].indexOf(key)<0){log[day][p].push(key);storeSet(OUTREACH_KEY,log)}
+}
+function renderLimits(){
+ var el=document.getElementById('limitRow');if(!el)return;
+ var log=outreachLog(),day=log[todayISO()]||{};
+ var names={vk:'ВКонтакте',tg:'Telegram',max:'MAX',avito:'Авито'};
+ el.innerHTML=['vk','tg','max','avito'].map(function(p){
+  var arr=Array.isArray(day[p])?day[p]:[],n=arr.length,lim=LIMITS[p];
+  return '<div class="lim'+(n>=lim?' full':'')+'" title="'+esc(arr.join(', '))+'"><div><small>'+names[p]+'</small><b>'+n+' / '+lim+'</b></div><button type="button" data-lim="'+p+'" title="Отметить отправку вручную">+1</button></div>';
+ }).join('');
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-lim]');if(!b)return;
+ var p=b.getAttribute('data-lim'),log=outreachLog(),day=todayISO();
+ if(!log[day]||typeof log[day]!=='object')log[day]={};
+ if(!Array.isArray(log[day][p]))log[day][p]=[];
+ log[day][p].push('вручную '+(log[day][p].length+1));storeSet(OUTREACH_KEY,log);renderLimits();
+});
+
 /* ================= ДАННЫЕ ================= */
 var leads=storeGet('seller_leads_v1',[]);
 if(!Array.isArray(leads))leads=[];
@@ -481,7 +535,7 @@ function fillSelect(sel,placeholder,arr){
  sel.innerHTML='<option value="">'+esc(placeholder)+'</option>'+arr.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
  if(cur)sel.value=cur;
 }
-function renderAll(){renderStats();renderTable()}
+function renderAll(){renderStats();renderTable();renderLimits()}
 
 $('#chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;filter.status=b.getAttribute('data-st');renderAll()});
 $('#q').addEventListener('input',function(){filter.q=this.value;renderAll()});
@@ -517,6 +571,7 @@ $('#tblWrap').addEventListener('change',function(e){
  if(nv==='sold'&&(!l.next)){l.next=''}
  if(nv==='no'||nv==='sold'){l.next=''}
  else if(ACTIVE.indexOf(nv)>=0){if(!l.next||l.next<todayISO()){var add=(nv==='msg'||nv==='seen')?2:(nv==='called'?3:1);l.next=addDays(todayISO(),add)}}
+ if(nv==='msg')logOutreach(l);
  save();renderAll();
  var st=ST[nv];toast('Статус: '+st.n+(l.next&&ACTIVE.indexOf(nv)>=0?' · следующий контакт '+fmtDate(l.next):''));
  if(nv==='sold'&&!Number(l.amount)){openModal(l)}
@@ -641,19 +696,27 @@ function renderMsgs(){
  var h='';
  cards.forEach(function(c,i){h+=msgCard('mfirst'+i,(i+1)+'. '+c.title,'первое сообщение',c.q+'\n\n'+blk+'\n\n'+tail+c.e)});
  $('#msgList').innerHTML=h;
+ var city=SETTINGS.avitoCity||'Рязань';city=(city==='Рязань')?' в Рязани':'';
+ var av=[];
+ av.push({title:'Про цену в чате',text:'Здравствуйте! Увидел ваше объявление на Авито — вы чистите мягкую мебель на дому'+city+'. Подскажите, клиенты обычно спрашивают цену в чате или звонят?\n\nЯ сделал калькулятор для химчисток: клиент сам выбирает, что чистить, ткань и загрязнение, видит цену и отправляет вам готовую смету. Если интересно — покажу, как это выглядит.'});
+ av.push({title:'Про фото и заявку',text:'Здравствуйте! Увидел ваше объявление на Авито. Когда клиент хочет почистить диван, вы в чате уточняете фото, размер и адрес?\n\nЯ сделал страницу, где клиент сам выбирает мебель, ткань и загрязнение, сразу видит цену и присылает вам готовую заявку со сметой. Интересно посмотреть, как работает?'});
+ $('#msgAvito').innerHTML=av.map(function(c,i){return msgCard('mav'+i,(i+1)+'. '+c.title,'Авито · первое сообщение, без ссылки',c.text)}).join('');
  var f='';
+ f+=msgCard('mAft','Авито — после «интересно / покажите»','ответ на ответ, здесь уже ссылка','Вот пример: '+link+' — цены пока для примера. Клиент выбирает, что чистить, ткань и загрязнение, видит сумму, жмёт «Отправить» — смета приходит вам в мессенджер. Если понравится — всё настрою под ваши цены и название.');
  f+=msgCard('mShow','После «интересно / расскажите»','ответ на ответ','Спасибо, что посмотрели! Если что-то захочется поменять — скажите. А чтобы посмотреть на своих ценах, пришлите прайс или просто назовите цены по предметам и название компании — подставлю и пришлю ссылку.');
  f+=msgCard('mYes','После «сколько стоит?»','называем цену и что входит',afterPrice(price));
  f+=msgCard('mRem1','Напоминание — вариант 1','через 2–3 дня, если молчат','Здравствуйте! Я вам отправлял ссылку на страницу с расчётом стоимости чистки — вдруг не заметили. Гляньте, если интересно: '+link+'.');
  f+=msgCard('mRem2','Напоминание — вариант 2','через 2–3 дня, если молчат','Здравствуйте! Напомню о себе: страница с расчётом, которую я присылал, ещё актуальна. Если хотите — подставлю ваши цены и название, посмотрите, как будет у вас.');
  $('#msgFollow').innerHTML=f;
+ renderLimits();
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.copybtn');if(!b)return;var id=b.getAttribute('data-copy');var el=document.getElementById(id);if(!el)return;copyText(el.textContent,'Текст скопирован — вставляйте в сообщение',b)});
 function openTemplateFor(l){
  showTab('msgs');
- var sk=siteKey(l.site);$('#gSite').value=sk;SETTINGS.lastSite=sk;saveSettings();renderMsgs();
- setTimeout(function(){var y=document.getElementById('msgList');if(y&&y.scrollIntoView)y.scrollIntoView({block:'start'})},60);
- if(l.status==='new'){l.status='msg';l.updated=Date.now();if(!l.next){l.next=addDays(todayISO(),2)}save();renderAll();toast('Статус: Написал · следующий контакт '+fmtDate(l.next))}
+ var sk=siteKey(l.site);$('#gSite').value=sk;SETTINGS.lastSite=sk;SETTINGS.avitoCity=l.city||'Рязань';saveSettings();renderMsgs();
+ var isAv=platformOf(l)==='avito';
+ setTimeout(function(){var y=document.getElementById(isAv?'msgAvito':'msgList');if(y&&y.scrollIntoView)y.scrollIntoView({block:'start'})},60);
+ if(l.status==='new'){l.status='msg';l.updated=Date.now();if(!l.next){l.next=addDays(todayISO(),2)}logOutreach(l);save();renderAll();toast('Статус: Написал · следующий контакт '+fmtDate(l.next))}
 }
 function initMsgs(){
  $('#gPrice').value=SETTINGS.price||'3 900 ₽';$('#gUrl').value=SETTINGS.demoUrl||'';
