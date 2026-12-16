@@ -152,7 +152,8 @@ p.lead{font-size:13.5px;color:#5a6570;margin-bottom:14px;max-width:75ch}
 ul.crit{margin:6px 0 0 18px;font-size:13.5px;color:#33404b;line-height:1.58}
 ul.crit b{color:#1d1d1f}
 /* limits */
-.limits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.limits{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+@media (max-width:1000px){.limits{grid-template-columns:repeat(3,1fr)}}
 .lim{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid #e3e8ee;border-radius:14px;padding:9px 12px;background:#fafcfd}
 .lim small{display:block;font-size:11px;font-weight:700;color:#6b7683;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 .lim b{font-size:16px;font-weight:800}
@@ -242,7 +243,7 @@ ul.crit b{color:#1d1d1f}
 </div>
 <div class="card" style="margin-bottom:16px">
 <h3 style="font-size:15px;margin-bottom:2px">Лимиты рассылки на сегодня</h3>
-<p class="note" style="margin-top:2px">Считается автоматически: когда вы переводите лид в «Написал» или открываете для него шаблон. Норма в день: ВК 15, Telegram 5, MAX 3, Авито 15. При предупреждении платформы — стоп на 24–48 часов.</p>
+<p class="note" style="margin-top:2px">Считается автоматически: когда вы переводите лид в «Написал» или открываете для него шаблон. Норма в день: ВК 15, Telegram 5, MAX 3, Авито-1 15 (Chrome), Авито-2 10 (Opera, новый аккаунт — первые дни 3–5). У лида с пометкой «с Авито-2» отправка идёт в счётчик Авито-2. При предупреждении платформы — стоп на 24–48 часов.</p>
 <div class="limits" id="limitRow"></div>
 </div>
 <h3 style="font-size:15px;margin:2px 0 10px">Первое сообщение — выберите вариант</h3>
@@ -421,11 +422,13 @@ var DEMO_DEFAULT='https://';
 
 /* ================= ЛИМИТЫ РАССЫЛКИ ================= */
 var OUTREACH_KEY='seller_outreach_log_v1';
-var LIMITS={vk:15,tg:5,max:3,avito:15};
+var LIMITS={vk:15,tg:5,max:3,avito1:15,avito2:10};
+var LIMIT_NAMES={vk:'ВКонтакте',tg:'Telegram',max:'MAX',avito1:'Авито-1',avito2:'Авито-2'};
+var LIMIT_ORDER=['vk','tg','max','avito1','avito2'];
 function outreachLog(){var o=storeGet(OUTREACH_KEY,{});if(!o||typeof o!=='object'||Array.isArray(o))o={};return o}
 function platformOf(l){
  var src=String(l.source||''),link=String(l.link||'').toLowerCase();
- if(/авито/i.test(src)||/avito\.ru/.test(link))return 'avito';
+ if(/авито/i.test(src)||/avito\.ru/.test(link))return l.acct==='avito2'?'avito2':'avito1';
  if(/telegram/i.test(src)||/t\.me\//.test(link)||/telegram\.me\//.test(link))return 'tg';
  if(/max\.ru|max\.me/.test(link))return 'max';
  if(/вконтакте/i.test(src)||/vk\.(com|ru)/.test(link))return 'vk';
@@ -438,13 +441,13 @@ function logOutreach(l){
  if(!Array.isArray(log[day][p]))log[day][p]=[];
  if(log[day][p].indexOf(key)<0){log[day][p].push(key);storeSet(OUTREACH_KEY,log)}
 }
+function limitCount(day,p){var a=Array.isArray(day[p])?day[p]:(p==='avito1'&&Array.isArray(day.avito)?day.avito:[]);return a}
 function renderLimits(){
  var el=document.getElementById('limitRow');if(!el)return;
  var log=outreachLog(),day=log[todayISO()]||{};
- var names={vk:'ВКонтакте',tg:'Telegram',max:'MAX',avito:'Авито'};
- el.innerHTML=['vk','tg','max','avito'].map(function(p){
-  var arr=Array.isArray(day[p])?day[p]:[],n=arr.length,lim=LIMITS[p];
-  return '<div class="lim'+(n>=lim?' full':'')+'" title="'+esc(arr.join(', '))+'"><div><small>'+names[p]+'</small><b>'+n+' / '+lim+'</b></div><button type="button" data-lim="'+p+'" title="Отметить отправку вручную">+1</button></div>';
+ el.innerHTML=LIMIT_ORDER.map(function(p){
+  var arr=limitCount(day,p),n=arr.length,lim=LIMITS[p];
+  return '<div class="lim'+(n>=lim?' full':'')+'" title="'+esc(arr.join(', '))+'"><div><small>'+esc(LIMIT_NAMES[p])+'</small><b>'+n+' / '+lim+'</b></div><button type="button" data-lim="'+p+'" title="Отметить отправку вручную">+1</button></div>';
  }).join('');
 }
 document.addEventListener('click',function(e){
@@ -714,7 +717,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 function openTemplateFor(l){
  showTab('msgs');
  var sk=siteKey(l.site);$('#gSite').value=sk;SETTINGS.lastSite=sk;SETTINGS.avitoCity=l.city||'Рязань';saveSettings();renderMsgs();
- var isAv=platformOf(l)==='avito';
+ var isAv=platformOf(l).indexOf('avito')===0;
  setTimeout(function(){var y=document.getElementById(isAv?'msgAvito':'msgList');if(y&&y.scrollIntoView)y.scrollIntoView({block:'start'})},60);
  if(l.status==='new'){l.status='msg';l.updated=Date.now();if(!l.next){l.next=addDays(todayISO(),2)}logOutreach(l);save();renderAll();toast('Статус: Написал · следующий контакт '+fmtDate(l.next))}
 }
