@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рабочий стол продавца — химчистки</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#1d1d1f;background:#eef1f5;line-height:1.45;padding-bottom:60px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+/* ---------- header ---------- */
+.top{background:linear-gradient(180deg,#ffffff,#f5f8f7);border-bottom:1px solid #e1e7e5;position:sticky;top:0;z-index:40}
+.top .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:12px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:18px;background:linear-gradient(145deg,#5fd39d,#10b981 55%,#0b6b34);box-shadow:0 6px 16px rgba(16,185,129,.35)}
+.brand b{display:block;font-size:16.5px;letter-spacing:-.01em;line-height:1.1}
+.brand small{display:block;font-size:11.5px;font-weight:600;color:#64748b}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.tabs button{border:none;background:transparent;padding:9px 15px;border-radius:999px;font-weight:700;font-size:13.5px;color:#5a6570;cursor:pointer;transition:background-color .2s,color .2s}
+.tabs button:hover{color:#1d1d1f;background:#eef2f1}
+.tabs button.on{background:#0e7a44;color:#fff;box-shadow:0 6px 16px rgba(14,122,68,.28)}
+.hidden{display:none!important}
+/* ---------- cards & stats ---------- */
+main{padding-top:18px}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(20,30,60,.06),0 10px 28px rgba(20,30,60,.07);border:1px solid rgba(255,255,255,.9)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.stat{padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #e6ebee;box-shadow:0 4px 14px rgba(20,30,60,.05)}
+.stat small{display:block;font-size:11px;font-weight:700;color:#6b7683;letter-spacing:.02em;text-transform:uppercase}
+.stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px;line-height:1.15}
+.stat.hot{background:linear-gradient(180deg,#fff7ed,#fff);border-color:#fed7aa}
+.stat.good{background:linear-gradient(180deg,#effaf3,#fff);border-color:#bfe3cd}
+.stat span{display:block;font-size:11px;color:#6b7683;font-weight:600}
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toolbar input[type=text],.toolbar select,.field input,.field select,.field textarea{border:1px solid #d9dee6;background:#f7f8fb;border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;color:#1d1d1f;outline:none;transition:border-color .2s,box-shadow .2s,background-color .2s}
+.toolbar input[type=text]{flex:1;min-width:160px}
+.toolbar select{max-width:190px}
+.toolbar input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#0e7a44;background:#fff;box-shadow:0 0 0 3px rgba(14,122,68,.15)}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer;transition:transform .2s,filter .2s,background-color .2s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-main{background:linear-gradient(180deg,#25a35f,#0e7a44);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px rgba(14,122,68,.3)}
+.btn-main:hover{filter:brightness(1.06)}
+.btn-ghost{background:#f1f4f7;color:#1d1d1f;border:1px solid #dde3ea}
+.btn-ghost:hover{background:#e8edf2}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid transparent;background:#eef2f5;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;color:#3d4956;cursor:pointer;transition:background-color .2s,color .2s}
+.chip:hover{background:#e3e9ee}
+.chip.on{background:#0e7a44;color:#fff;box-shadow:0 4px 12px rgba(14,122,68,.25)}
+.chip .n{opacity:.75;font-weight:700;margin-left:4px}
+.filelabel{cursor:pointer}
+.filelabel input{display:none}
+/* ---------- table ---------- */
+.tblwrap{overflow-x:auto;border-radius:16px;border:1px solid #e6ebee}
+table{width:100%;border-collapse:collapse;min-width:980px;font-size:13px}
+th{text-align:left;padding:10px 12px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6b7683;background:#f6f8fa;white-space:nowrap;border-bottom:1px solid #e6ebee}
+td{padding:10px 12px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafcfb}
+tr.hot td{background:#fff9f2}
+tr.hot:hover td{background:#fff4e6}
+tr.done td{opacity:.62}
+tr.done:hover td{opacity:1}
+.co b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.005em}
+.co span{display:block;font-size:11.5px;color:#6b7683;font-weight:500;margin-top:1px}
+.co a{color:#0e7a44;font-weight:600;text-decoration:none}
+.co a:hover{text-decoration:underline}
+.phone{white-space:nowrap}
+.phone a{font-weight:700;color:#1d1d1f;text-decoration:none}
+.phone a:hover{color:#0e7a44}
+.phone button{border:none;background:transparent;cursor:pointer;color:#8a94a0;margin-left:4px;font-size:12px;padding:2px 4px;border-radius:6px}
+.phone button:hover{color:#0e7a44;background:#eef7f1}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:800}
+.pA{background:#e2f5ea;color:#0e7a44}
+.pB{background:#e3efff;color:#1d55c4}
+.pC{background:#eef0f3;color:#64748b}
+.st-sel{border:none;border-radius:999px;padding:6px 24px 6px 11px;font-size:12px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;background-size:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.st-sel:focus{outline:2px solid #94a3b8;outline-offset:1px}
+.st-sel option{background:#fff;color:#1d1d1f}
+.next{white-space:nowrap;font-weight:600;color:#4b5563;font-size:12.5px}
+.next.hot{color:#c2410c;font-weight:800}
+.next.late{color:#b91c1c;font-weight:800}
+.acts{display:flex;gap:4px;white-space:nowrap}
+.acts button{border:1px solid #dfe5ec;background:#fff;border-radius:9px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer;color:#465262}
+.acts button:hover{border-color:#0e7a44;color:#0e7a44;background:#f3faf6}
+.acts button.del:hover{border-color:#dc2626;color:#dc2626;background:#fff5f5}
+.empty{padding:36px 20px;text-align:center;color:#6b7683}
+.empty b{display:block;font-size:16px;color:#1d1d1f;margin-bottom:6px}
+.empty p{font-size:13.5px;max-width:60ch;margin:0 auto}
+.help{margin-top:14px;font-size:13px;color:#5a6570;line-height:1.6}
+.help summary{cursor:pointer;font-weight:700;color:#1d1d1f;font-size:13.5px}
+.help ol{margin:8px 0 0 18px}
+.help b{color:#1d1d1f}
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(18,28,24,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.overlay.show{display:flex}
+.modal{width:min(680px,100%);background:#fff;border-radius:24px;padding:22px;box-shadow:0 30px 80px rgba(10,30,20,.35);margin:auto}
+.modal h3{font-size:18px;letter-spacing:-.01em;margin-bottom:4px}
+.modal .sub{font-size:12.5px;color:#6b7683;margin-bottom:14px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field>span{font-size:11.5px;font-weight:700;color:#6b7683}
+.field textarea{resize:vertical;min-height:64px}
+.field input[type=date]{padding:8px 10px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.quick button{border:1px solid #dfe5ec;background:#f7f9fb;border-radius:9px;padding:4px 9px;font-size:11.5px;font-weight:700;color:#465262;cursor:pointer}
+.quick button:hover{border-color:#0e7a44;color:#0e7a44;background:#f3faf6}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.mfoot .left{margin-right:auto}
+.err-in{border-color:#dc2626!important;background:#fff5f5!important}
+/* ---------- generator / text pages ---------- */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+h2.sec{font-size:19px;letter-spacing:-.015em;margin-bottom:4px}
+p.lead{font-size:13.5px;color:#5a6570;margin-bottom:14px;max-width:75ch}
+.fgroup{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.out{margin-top:12px}
+.msg{background:#fff;border-radius:18px;border:1px solid #e3e8ee;padding:14px 16px;margin-bottom:10px;box-shadow:0 6px 18px rgba(20,30,60,.05)}
+.msg .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.msg .mh b{font-size:13.5px}
+.msg .mh small{font-size:11.5px;color:#6b7683;font-weight:600;margin-left:6px}
+.msg pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.55;color:#26313a;background:#f7f9fb;border-radius:12px;padding:12px;border:1px solid #edf1f4}
+.copybtn{border:1px solid #dfe5ec;background:#f7f9fb;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#0e7a44;white-space:nowrap}
+.copybtn:hover{background:#eef7f1;border-color:#0e7a44}
+.copybtn.ok{background:#0e7a44;color:#fff;border-color:#0e7a44}
+.note{font-size:12px;color:#6b7683;margin-top:8px;line-height:1.5}
+.note b{color:#1d1d1f}
+/* script */
+.script{counter-reset:sc}
+.sc-block{background:#fff;border-radius:18px;padding:16px 18px;border:1px solid #e3e8ee;box-shadow:0 6px 18px rgba(20,30,60,.05);margin-bottom:12px}
+.sc-block h4{font-size:14.5px;margin-bottom:6px;letter-spacing:-.005em}
+.sc-block p,.sc-block li{font-size:13.5px;color:#33404b;line-height:1.58}
+.sc-block ul{margin:4px 0 0 18px}
+.sc-block .say{background:#f1f9f4;border-left:3px solid #10b981;border-radius:0 10px 10px 0;padding:9px 12px;margin:8px 0;font-size:13.5px;color:#173a2a}
+.sc-block .say i{font-style:normal;color:#5b7a6c}
+.qa{display:grid;gap:10px}
+.qa .q{font-weight:700;color:#1d1d1f;font-size:13.5px}
+.qa .a{font-size:13.5px;color:#33404b;margin-top:2px}
+.qa .item{padding-bottom:10px;border-bottom:1px dashed #e3e8ee}
+.qa .item:last-child{border-bottom:none;padding-bottom:0}
+/* search */
+.qchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.qchip{border:1px solid #dbe3ea;background:#fff;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:#1d1d1f;transition:border-color .2s,background-color .2s}
+.qchip:hover{border-color:#0e7a44;background:#f3faf6;color:#0e7a44}
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.src{border:1px solid #e3e8ee;border-radius:14px;padding:11px 13px;background:#fafcfd}
+.src b{display:block;font-size:13.5px;margin-bottom:3px}
+.src span{font-size:12.5px;color:#5a6570;line-height:1.5;display:block}
+ul.crit{margin:6px 0 0 18px;font-size:13.5px;color:#33404b;line-height:1.58}
+ul.crit b{color:#1d1d1f}
+/* toast */
+.toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;width:min(520px,92vw)}
+.toast{background:#1f2a26;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.25);animation:tin .3s ease;text-align:center}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:1000px){
+ .stats{grid-template-columns:repeat(3,1fr)}
+ .grid2{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .fgrid,.two,.three{grid-template-columns:1fr}
+ .srcs{grid-template-columns:1fr}
+ .tabs{margin-left:0}
+ .tabs button{padding:8px 12px;font-size:12.5px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+<div class="wrap">
+<div class="brand"><span class="mark">✦</span><div><b>Рабочий стол продавца</b><small>сайты-калькуляторы для химчисток · пилот 3 900 ₽</small></div></div>
+<nav class="tabs" id="tabs">
+<button data-tab="leads" class="on">Лиды</button>
+<button data-tab="msgs">Сообщения</button>
+<button data-tab="call">Скрипт звонка</button>
+<button data-tab="search">Поиск</button>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= ЛИДЫ ================= -->
+<section id="tab-leads">
+<div class="stats" id="stats"></div>
+
+<div class="card">
+<div class="toolbar">
+<button class="btn btn-main" id="addBtn">+ Добавить лид</button>
+<input type="text" id="q" placeholder="Поиск: компания, телефон, заметка…">
+<select id="fCity"><option value="">Все города</option></select>
+<select id="fPrio"><option value="">Любой приоритет</option><option value="A">Только A — идеальные</option><option value="B">Только B</option><option value="C">Только C</option></select>
+<label class="btn btn-ghost filelabel">Импорт CSV<input type="file" id="impFile" accept=".csv,text/csv"></label>
+<button class="btn btn-ghost" id="expBtn">Экспорт CSV</button>
+</div>
+<div class="chips" id="chips"></div>
+
+<div id="tblWrap"></div>
+
+<details class="help" id="helpBox">
+<summary>Как вести таблицу (коротко)</summary>
+<ol>
+<li><b>Нашли компанию</b> в 2ГИС, Яндекс.Картах, Авито или ВК → «+ Добавить лид». Заполните компанию, город, источник, ссылку, телефон. Если сайта нет — ставьте «нет», если сайт есть, но без калькулятора — «есть, без калькулятора».</li>
+<li><b>Написали в ВК/Telegram</b> → статус «Написал» и дату следующего касания (+2 дня). Кнопка <b>✉</b> в строке откроет вкладку «Сообщения» с уже заполненным шаблоном под эту компанию.</li>
+<li><b>Посмотрел, но молчит / ответил</b> → меняйте статус: «Посмотрел, молчит» (позвонить через 1–2 дня), «Ответил» или «Договорились о звонке» (звонить в тот же день).</li>
+<li><b>Позвонили</b> → «Позвонил — думает» (дата следующего контакта через 2–3 дня) или «Продано» / «Отказ».</li>
+<li>Всё хранится в этом браузере на вашем компьютере. Периодически жмите <b>«Экспорт CSV»</b> — будет резервная копия (её же можно открыть в Excel и загрузить обратно через «Импорт CSV»).</li>
+</ol>
+</details>
+</div>
+</section>
+
+<!-- ================= СООБЩЕНИЯ ================= -->
+<section id="tab-msgs" class="hidden">
+<h2 class="sec">Сообщения для первого касания</h2>
+<p class="lead">Три готовых первых сообщения — выбирайте вариант под компанию. В каждом есть короткий вопрос, рассказ о калькуляторе и сразу ссылка на демо. Средний блок сам подстраивается под то, есть ли у компании сайт и калькулятор.</p>
+<div class="card" style="margin-bottom:16px">
+<div class="three">
+<label class="field"><span>Ссылка на демо</span><input type="text" id="gUrl" placeholder="https://…"></label>
+<label class="field"><span>Цена пилота</span><input type="text" id="gPrice" placeholder="3 900 ₽"></label>
+<label class="field"><span>Сайт у компании</span><select id="gSite">
+<option value="нет">Нет сайта</option>
+<option value="есть, без калькулятора">Есть сайт, без калькулятора</option>
+<option value="есть с калькулятором">Есть сайт с калькулятором</option>
+</select></label>
+</div>
+<p class="note"><b>Куда писать:</b> в ВК — в «Сообщения сообщества»; если в разделе «Подробная информация / Контакты» сообщества указана личка владельца или администратора — можно коротко продублировать туда (не в тот же день). На Авито — чат по объявлению. В Telegram — @username из профиля. В заметке лида помечайте, куда именно написали.<br><b>Совет:</b> не больше 20–30 новых сообщений в день. Начиная с 4-го сообщения человеку — только если он отвечает.</p>
+</div>
+<h3 style="font-size:15px;margin:2px 0 10px">Первое сообщение — выберите вариант</h3>
+<div id="msgList"></div>
+<h3 style="font-size:15px;margin:20px 0 10px">Ответы и напоминания</h3>
+<div id="msgFollow"></div>
+</section>
+
+<!-- ================= СКРИПТ ЗВОНКА ================= -->
+<section id="tab-call" class="hidden">
+<h2 class="sec">Скрипт звонка</h2>
+<p class="lead">Цель звонка — не продать по телефону, а показать демо и договориться о настройке под их цены. Говорите спокойно, 2–3 минуты, задавайте вопросы и слушайте.</p>
+<div class="grid2">
+<div>
+<div class="sc-block">
+<h4>1. Начало (если писали в ВК/Telegram)</h4>
+<div class="say">«Добрый день! Это Дмитрий, я вам писал(а) в сообщения — присылал ссылку на калькулятор стоимости чистки для химчисток. Удобно 2 минуты?»</div>
+<div class="say"><i>Если не писали или не помнят:</i> «Добрый день! Меня зовут Дмитрий, я делаю сайты-калькуляторы для химчисток мебели. Удобно 2 минуты? Я по делу — увидел вашу компанию в [городе/на картах].»</div>
+<div class="say"><i>Если «некогда»:</i> «Понял, тогда когда удобнее — через час или завтра в первой половине дня? Я перезвоню ровно на две минуты.»</div>
+</div>
+<div class="sc-block">
+<h4>2. Коротко о задаче (вопросы)</h4>
+<ul>
+<li>«Скажите, вы чистите диваны, кресла, матрасы? Ковры? Подушки?»</li>
+<li>«А как сейчас клиенты узнают цену — пишут в ВК, звонят? Вы им вручную считаете?»</li>
+<li>«Сайт у вас есть? Калькулятор там есть или просто страница?»</li>
+<li>«Кто обычно спрашивает цену — администратор или вы сами?»</li>
+</ul>
+</div>
+<div class="sc-block">
+<h4>3. Презентация (3 предложения)</h4>
+<div class="say">«Я сделал 3D-калькулятор для химчисток: клиент открывает ссылку, выбирает предмет — диван, кресло, матрас, кровать, ковёр, при желании что-то своё — выбирает ткань и загрязнение и сразу видит предварительную цену. Нажимает «Отправить в Telegram» или «ВКонтакте» — смета с составом и суммой приходит вам в чат, туда же он досылает фото загрязнений. Настраивается под ваши цены и контакты, заявка приходит вам как обычное сообщение, ничего осваивать не нужно.»</div>
+</div>
+</div>
+<div>
+<div class="sc-block">
+<h4>4. Цена и что входит</h4>
+<div class="say">«Пилот стоит 3 900 ₽ — это разовая оплата. В неё входит настройка под ваши цены и контакты: название, прайс, проценты, выезд за город. Никакой абонплаты и личного кабинета не нужно. Если захотите, потом можно сделать личный кабинет, чтобы заявки приходили туда, и менять цены самому — это отдельно.»</div>
+</div>
+<div class="sc-block">
+<h4>5. Возражения</h4>
+<div class="qa">
+<div class="item"><div class="q">«Дорого»</div><div class="a">«3 900 ₽ — это разово, без абонплаты. Один заказ на диван или ковёр обычно окупает. Если удобно, могу показать демо на экране — сами увидите, стоит ли.»</div></div>
+<div class="item"><div class="q">«У нас есть сайт»</div><div class="a">«Отлично! Калькулятор туда можно поставить отдельной страницей или кнопкой. Скиньте ссылку на сайт в ВК — посмотрю, как лучше встроить, и покажу демо.»</div></div>
+<div class="item"><div class="q">«Нам это не нужно / у нас и так заказы есть»</div><div class="a">«Понимаю. Калькулятор не про новые заказы, а про то, чтобы клиент не уходил в «а сколько будет стоить?» и сразу с готовой сметой писал вам. Гляньте демо, 20 секунд, а там сами решите.»</div></div>
+<div class="item"><div class="q">«Пришлите на почту / в ВК»</div><div class="a">«Хорошо, сейчас пришлю ссылку на демо в ВК. Только уточните один момент, чтобы под вас подстроить: вы чистите ещё и ковры с матрасами или только диваны?» <i>(и обязательно назначьте следующее касание)</i></div></div>
+<div class="item"><div class="q">«А фото принимать будет?»</div><div class="a">«Фото клиент присылает в тот же чат следом за сметой — вы его видите в обычном мессенджере. Автоматическая загрузка фото на сайте — это уже следующий уровень, могу сделать отдельно, если понадобится.»</div></div>
+<div class="item"><div class="q">«А оплата? / Мне нужно с женой/директором»</div><div class="a">«Оплата разовая, после того как посмотрите и согласуете. Если решаете не вы один — давайте я скину ссылку и короткое описание, покажете коллеге; я на связи в ВК.»</div></div>
+<div class="item"><div class="q">«Подумаю»</div><div class="a">«Конечно! Давайте я завтра-послезавтра наберу, вдруг появятся вопросы. Или напишите мне в ВК, если что-то ещё интересно.» <i>(поставьте дату следующего контакта +2–3 дня)</i></div></div>
+</div>
+</div>
+<div class="sc-block">
+<h4>6. Закрытие</h4>
+<div class="say">«Тогда так: пришлите мне, пожалуйста, название компании, как пишется в вывеске, и ваш прайс — или просто скажите цены по предметам. И куда вам присылать заявки: Telegram, ВК или MAX — ник или номер. Сделаю за 1–2 дня, покажу готовую ссылку, проверим и поставим, куда скажете.»</div>
+<p class="note"><b>Что взять у клиента после «да»:</b> название и подпись (например, «Ромашка · химчистка мебели»), цены по всем предметам и вариантам, проценты (сильные загрязнения, вторая сторона матраса, срочность), минимальный заказ, выезд за город, Telegram / ВК / MAX. Дальше — «Настройщик.html» → «Скачать готовый сайт» → выложить по инструкции.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ================= ПОИСК ================= -->
+<section id="tab-search" class="hidden">
+<h2 class="sec">Где искать и что писать в поиске</h2>
+<p class="lead">Берите по одному городу за раз: нашли 25–40 компаний → добавили в таблицу → написали в ВК/Telegram → звоните тем, кто посмотрел или ответил. Потом следующий город. Цель дня: 20–30 новых контактов в таблице, 20–25 сообщений, 5–10 звонков.</p>
+<div class="card" style="margin-bottom:14px">
+<h3 style="font-size:15px;margin-bottom:4px">Город</h3>
+<div class="fgroup">
+<label class="field" style="max-width:320px"><span>Выберите город</span><select id="sCity"></select></label>
+</div>
+<div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<b style="font-size:13.5px">Запросы для этого города</b>
+<button class="btn btn-ghost btn-sm" id="copyAllQ">Скопировать все</button>
+</div>
+<div class="qchips" id="qchips"></div>
+<p class="note">Нажмите на запрос — он скопируется. Вбейте его в 2ГИС, Яндекс.Карты, Авито или ВК и добавляйте найденные компании в таблицу.</p>
+</div>
+
+<div class="card">
+<h3 style="font-size:15px;margin-bottom:4px">Где искать</h3>
+<div class="srcs">
+<div class="src"><b>2ГИС</b><span>Рубрики «Химчистка», «Химчистка ковров», «Клининговые услуги». Ищите по запросам ниже. В карточке — телефон, сайт, соцсети, отзывы.</span></div>
+<div class="src"><b>Яндекс.Карты</b><span>Те же запросы. Смотрите «Сайт» и «Соцсети» в карточке: нет сайта или сайт-визитка — отличный лид.</span></div>
+<div class="src"><b>Авито · Услуги</b><span>Запросы «чистка дивана», «химчистка мебели», «чистка матраса», «чистка подушек», «чистка ковров на дому». Много частников без сайтов — берите тех, у кого есть телефон или чат.</span></div>
+<div class="src"><b>ВКонтакте</b><span>Поиск сообществ: «химчистка мебели [город]», «чистка дивана [город]», «чистка ковров [город]», «чистка подушек». Живые группы 1–10 тыс. подписчиков с отзывами.</span></div>
+<div class="src"><b>Telegram и Instagram</b><span>Поиск каналов/аккаунтов по тем же запросам и хэштегам: #химчисткамебели, #чисткадивана, #чисткаковров + город. Смотрите юзернейм в описании.</span></div>
+<div class="src"><b>Химчистки одежды</b><span>В картах часто есть приём ковров и мебели на дому — тоже подходят, просто выбирают в калькуляторе «Ковёр» или «Другое».</span></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<h3 style="font-size:15px;margin-bottom:4px">Кто подходит и какой приоритет</h3>
+<ul class="crit">
+<li><b>A — идеальные:</b> чистят мягкую мебель (диваны, кресла, стулья, пуфы), кровати, матрасы, ковры; выездная химчистка. Нет сайта или сайт без калькулятора — жирный плюс.</li>
+<li><b>B — тоже подходят:</b> чистят подушки, одеяла, мягкие игрушки, салоны авто и коляски, химчистка одежды. На сайте это «Другое» (клиент описывает предмет, вы подтверждаете цену по фото) или «Ковёр».</li>
+<li><b>C — смежные:</b> клининг квартир/офисов, реставрация мягкой мебели. Заходим через мысль «у ваших клиентов есть запрос и на химчистку мебели».</li>
+<li><b>Почти не купят:</b> крупные федеральные сети и франшизы с собственными приложениями.</li>
+<li><b>Хорошие признаки:</b> отвечают на отзывы в картах, публикуют работы в ВК/Instagram за последние 2–4 недели, в профиле указан телефон и город, небольшая команда.</li>
+</ul>
+</div>
+</section>
+
+</main>
+
+<!-- ================= МОДАЛКА ЛИДА ================= -->
+<div class="overlay" id="overlay">
+<div class="modal">
+<h3 id="mTitle">Новый лид</h3>
+<p class="sub" id="mSub">Заполните, что знаете. Поля со * обязательны.</p>
+<div class="fgrid">
+<label class="field"><span>Компания *</span><input type="text" id="lCompany" maxlength="80" placeholder="Ромашка"></label>
+<label class="field"><span>Город</span><select id="lCity"></select></label>
+<label class="field"><span>Источник</span><select id="lSource"></select></label>
+<label class="field"><span>Ссылка (профиль, карточка, объявление)</span><input type="text" id="lLink" placeholder="https://vk.com/…"></label>
+<label class="field"><span>Телефон / ник</span><input type="text" id="lPhone" placeholder="+7 … или @ник"></label>
+<label class="field"><span>Что чистят</span><select id="lSvc"></select></label>
+<label class="field"><span>Сайт</span><select id="lSite"></select></label>
+<label class="field"><span>Приоритет</span><select id="lPrio"><option value="A">A — идеальный</option><option value="B">B — подходит</option><option value="C">C — смежный</option></select></label>
+<label class="field"><span>Статус</span><select id="lStatus"></select></label>
+<label class="field"><span>Следующий контакт</span><input type="date" id="lNext">
+<span class="quick"><button type="button" data-next="1">завтра</button><button type="button" data-next="2">+2 дня</button><button type="button" data-next="3">+3 дня</button><button type="button" data-next="7">+неделя</button><button type="button" data-next="0">очистить</button></span></label>
+<label class="field"><span>Сумма сделки, ₽ (если продано)</span><input type="number" id="lAmount" min="0" step="100" placeholder="3900"></label>
+<label class="field"><span>Когда продано — можно дату</span><input type="date" id="lSoldOn"></label>
+<label class="field full"><span>Заметка</span><textarea id="lNote" rows="2" placeholder="Например: в ВК 2,4 тыс. подписчиков, цены в фото, ответила администратор Ирина"></textarea></label>
+</div>
+<div class="mfoot">
+<button class="btn btn-ghost left hidden" id="mDel">Удалить</button>
+<button class="btn btn-ghost" id="mCancel">Отмена</button>
+<button class="btn btn-main" id="mSave">Сохранить</button>
+</div>
+</div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]})}
+function storeGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function storeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function pad(n){return n<10?'0'+n:''+n}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(iso,n){var p=iso.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fmtDate(iso){if(!iso)return '';var p=iso.split('-');return p[2]+'.'+p[1]}
+function fmtDateFull(iso){if(!iso)return '';var p=iso.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+function dayDiff(iso){return Math.round((new Date(iso+'T00:00:00')-new Date(todayISO()+'T00:00:00'))/86400000)}
+function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='.3s';setTimeout(function(){t.remove()},320)},2600)}
+
+var CITIES=['Рязань','Саратов','Тольятти','Ульяновск','Ярославль','Пенза','Воронеж','Киров','Липецк','Тула','Барнаул','Томск','Другой'];
+var SOURCES=['2ГИС','Яндекс.Карты','Авито','ВКонтакте','Telegram','Instagram','Другое'];
+var SVC_SUM=[['furniture','Мебель (диваны, кресла)'],['carpets','Ковры и ковролин'],['mattresses','Матрасы'],['beds','Кровати, изголовья'],['pillows','Подушки, одеяла, игрушки'],['clothes','Химчистка одежды'],['cleaning','Клининг квартир/офисов'],['other','Другое']];
+var SVC_NAME={};SVC_SUM.forEach(function(s){SVC_NAME[s[0]]=s[1]});
+var SITES=['нет','есть, без калькулятора','есть с калькулятором'];
+var STATUSES=[
+ {id:'new',n:'Новый',c:'#64748b'},
+ {id:'msg',n:'Написал',c:'#2563eb'},
+ {id:'seen',n:'Посмотрел, молчит',c:'#7c3aed'},
+ {id:'reply',n:'Ответил',c:'#0891b2'},
+ {id:'call_agreed',n:'Договорились о звонке',c:'#d97706'},
+ {id:'called',n:'Позвонил — думает',c:'#b45309'},
+ {id:'sold',n:'ПРОДАНО',c:'#0e7a44'},
+ {id:'no',n:'Отказ',c:'#b91c1c'}
+];
+var ST={};STATUSES.forEach(function(s){ST[s.id]=s});
+function stName(id){return (ST[id]||ST.new).n}
+var ACTIVE=['msg','seen','reply','call_agreed','called'];
+
+var SETTINGS=storeGet('seller_settings_v1',{});
+function saveSettings(){storeSet('seller_settings_v1',SETTINGS)}
+var DEMO_DEFAULT='https://';
+
+/* ================= ДАННЫЕ ================= */
+var leads=storeGet('seller_leads_v1',[]);
+if(!Array.isArray(leads))leads=[];
+function save(){storeSet('seller_leads_v1',leads)}
+function uid(){return Date.now()+Math.floor(Math.random()*1000)}
+
+/* ================= ВКЛАДКИ ================= */
+$$('#tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'))})});
+function showTab(id){
+ $$('#tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===id)});
+ ['leads','msgs','call','search'].forEach(function(t){$('#tab-'+t).classList.toggle('hidden',t!==id)});
+ window.scrollTo(0,0);
+}
+
+/* ================= ТАБЛИЦА ЛИДОВ ================= */
+var filter={status:'all',city:'',prio:'',q:''};
+function isDue(l){if(!l.next)return false;if(ACTIVE.indexOf(l.status)<0)return false;return l.next<=todayISO()}
+function filteredLeads(){
+ var q=(filter.q||'').toLowerCase().trim();
+ return leads.filter(function(l){
+  if(filter.status==='due'){if(!isDue(l))return false}
+  else if(filter.status!=='all'){if(l.status!==filter.status)return false}
+  if(filter.city&&l.city!==filter.city)return false;
+  if(filter.prio&&l.prio!==filter.prio)return false;
+  if(q){var hay=((l.company||'')+' '+(l.phone||'')+' '+(l.note||'')+' '+(l.city||'')+' '+(l.link||'')+' '+(l.source||'')).toLowerCase();if(hay.indexOf(q)<0)return false}
+  return true;
+ }).sort(function(a,b){
+  if(a.status==='sold'&&b.status!=='sold')return 1;if(b.status==='sold'&&a.status!=='sold')return -1;
+  var an=a.next||'9999',bn=b.next||'9999';if(an!==bn)return an<bn?-1:1;
+  return (b.created||0)-(a.created||0);
+ });
+}
+function renderStats(){
+ var today=todayISO(),total=leads.length,due=0,sold=0,sum=0;
+ leads.forEach(function(l){if(l.status==='sold'){sold++;sum+=Number(l.amount)||0}if(isDue(l))due++});
+ var by={};leads.forEach(function(l){by[l.status]=(by[l.status]||0)+1});
+ var html='';
+ html+='<div class="stat"><small>Всего лидов</small><b>'+total+'</b><span>в базе</span></div>';
+ html+='<div class="stat hot"><small>Пора связаться</small><b>'+due+'</b><span>сегодня и просрочено</span></div>';
+ html+='<div class="stat"><small>Написал</small><b>'+(by.msg||0)+'</b><span>ждём ответа</span></div>';
+ html+='<div class="stat"><small>Посмотрел / ответил</small><b>'+((by.seen||0)+(by.reply||0))+'</b><span>тёплые</span></div>';
+ html+='<div class="stat"><small>Звонки</small><b>'+((by.call_agreed||0)+(by.called||0))+'</b><span>договорились / думают</span></div>';
+ html+='<div class="stat good"><small>Продано</small><b>'+sold+'</b><span>'+new Intl.NumberFormat('ru-RU').format(sum)+' ₽</span></div>';
+ $('#stats').innerHTML=html;
+ // chips
+ var chips=[{id:'all',n:'Все',cnt:total},{id:'due',n:'🔥 Сегодня',cnt:due},{id:'new',n:'Новые',cnt:by.new||0},{id:'msg',n:'Написал',cnt:by.msg||0},{id:'seen',n:'Посмотрел',cnt:by.seen||0},{id:'reply',n:'Ответил',cnt:by.reply||0},{id:'call_agreed',n:'Договорились о звонке',cnt:by.call_agreed||0},{id:'called',n:'Думают',cnt:by.called||0},{id:'sold',n:'Продано',cnt:by.sold||0},{id:'no',n:'Отказ',cnt:by.no||0}];
+ $('#chips').innerHTML=chips.map(function(c){return '<button class="chip'+(filter.status===c.id?' on':'')+'" data-st="'+c.id+'">'+c.n+'<span class="n">'+c.cnt+'</span></button>'}).join('');
+}
+function renderTable(){
+ var list=filteredLeads(),today=todayISO();
+ if(!leads.length){
+  $('#tblWrap').innerHTML='<div class="empty card" style="box-shadow:none;border:1px dashed #d7dee5"><b>Пока пусто — добавьте первый лид</b><p>Найдите химчистку в 2ГИС, Яндекс.Картах, Авито или ВКонтакте и нажмите «+ Добавить лид». Всё, что добавите, сохранится в этом браузере.</p></div>';
+ }else if(!list.length){
+  $('#tblWrap').innerHTML='<div class="empty card" style="box-shadow:none;border:1px dashed #d7dee5"><b>Под фильтр ничего не подходит</b><p>Сбросьте фильтры или измените запрос.</p></div>';
+ }else{
+  var rows=list.map(function(l){
+   var st=ST[l.status]||ST.new, diff=l.next?dayDiff(l.next):null;
+   var cls='';if(l.status==='sold'||l.status==='no')cls='done';var ncls='next';
+   if(isDue(l)){cls+=' hot';ncls+=' hot'}
+   if(l.next&&diff<0&&ACTIVE.indexOf(l.status)>=0)ncls+=' late';
+   var nextTxt=l.next?(diff<0&&ACTIVE.indexOf(l.status)>=0?('просрочено на '+(-diff)+' дн.'):(diff===0?'сегодня':(diff===1?'завтра':fmtDate(l.next)+' ('+(diff>1?'через '+diff+' дн.':'')+')'))):'<span style="color:#9aa4b0;font-weight:500">—</span>';
+   var phone=esc(l.phone||'—');if(/^[+0-9][0-9()\-\s]{5,}$/.test((l.phone||'').trim()))phone='<a href="tel:'+esc((l.phone||'').replace(/[^+0-9]/g,''))+'">'+phone+'</a>';
+   var link=l.link?' · <a href="'+esc(l.link)+'" target="_blank" rel="noopener">ссылка ↗</a>':'';
+   var money=(l.status==='sold'&&l.amount)?' · <b style="color:#0e7a44">'+new Intl.NumberFormat('ru-RU').format(Number(l.amount))+' ₽</b>':'';
+   return '<tr class="'+cls.trim()+'" data-id="'+l.id+'">'+
+    '<td class="co"><b>'+esc(l.company||'Без названия')+'</b><span>'+esc(l.city||'—')+' · '+esc(l.source||'—')+' · '+esc(SVC_NAME[l.svc]||'—')+(l.site?(' · сайт: '+esc(l.site)):'')+link+money+'</span>'+(l.note?'<span style="color:#8a94a0">'+esc(l.note.slice(0,90))+(l.note.length>90?'…':'')+'</span>':'')+'</td>'+
+    '<td class="phone">'+phone+(l.phone?'<button type="button" data-act="copyphone" title="Скопировать">⧉</button>':'')+'</td>'+
+    '<td><span class="badge p'+esc(l.prio||'A')+'">'+esc(l.prio||'A')+'</span></td>'+
+    '<td><select class="st-sel" data-act="status" style="background-color:'+st.c+'" title="Изменить статус">'+STATUSES.map(function(s){return '<option value="'+s.id+'"'+(s.id===l.status?' selected':'')+'>'+esc(s.n)+'</option>'}).join('')+'</select></td>'+
+    '<td class="'+ncls+'">'+nextTxt+'</td>'+
+    '<td><div class="acts"><button type="button" data-act="tpl" title="Сгенерировать сообщение">✉ Шаблон</button><button type="button" data-act="edit" title="Редактировать">✎</button><button type="button" class="del" data-act="del" title="Удалить">🗑</button></div></td></tr>';
+  }).join('');
+  $('#tblWrap').innerHTML='<div class="tblwrap"><table><thead><tr><th>Компания</th><th>Телефон / ник</th><th>Приор.</th><th>Статус</th><th>След. контакт</th><th>Действия</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ }
+}
+function fillSelect(sel,placeholder,arr){
+ if(!sel)return;var cur=sel.value;
+ sel.innerHTML='<option value="">'+esc(placeholder)+'</option>'+arr.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+ if(cur)sel.value=cur;
+}
+function renderAll(){renderStats();renderTable()}
+
+$('#chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;filter.status=b.getAttribute('data-st');renderAll()});
+$('#q').addEventListener('input',function(){filter.q=this.value;renderAll()});
+$('#fCity').addEventListener('change',function(){filter.city=this.value||'';renderAll()});
+$('#fPrio').addEventListener('change',function(){filter.prio=this.value||'';renderAll()});
+
+function copyText(txt,okMsg,btn){
+ function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+  if(ok){toast(okMsg||'Скопировано');if(btn)flashBtn(btn,'Скопировано ✓')}else toast('Не удалось скопировать');return ok}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  var done=false;
+  function ok(){if(done)return;done=true;toast(okMsg||'Скопировано');if(btn)flashBtn(btn,'Скопировано ✓')}
+  navigator.clipboard.writeText(txt).then(ok,function(){if(done)return;done=true;fb()});
+  setTimeout(function(){if(!done){done=true;fb()}},700);
+ }else fb();
+}
+function flashBtn(btn,text){if(!btn)return;if(!btn.dataset.orig)btn.dataset.orig=btn.innerHTML;if(btn._ft)clearTimeout(btn._ft);btn.innerHTML=text;btn.classList.add('ok');btn._ft=setTimeout(function(){btn.innerHTML=btn.dataset.orig;btn.classList.remove('ok')},1500)}
+
+$('#tblWrap').addEventListener('click',function(e){
+ var btn=e.target.closest('[data-act]');if(!btn)return;
+ var tr=btn.closest('tr');if(!tr)return;var id=+tr.getAttribute('data-id');
+ var l=leads.filter(function(x){return x.id===id})[0];if(!l)return;
+ var act=btn.getAttribute('data-act');
+ if(act==='copyphone'){copyText(l.phone,'Телефон скопирован: '+l.phone)}
+ else if(act==='edit'){openModal(l)}
+ else if(act==='del'){if(confirm('Удалить лид «'+(l.company||'')+'»?')){leads=leads.filter(function(x){return x.id!==id});save();renderAll();toast('Лид удалён')}}
+ else if(act==='tpl'){openTemplateFor(l)}
+});
+$('#tblWrap').addEventListener('change',function(e){
+ var sel=e.target.closest('[data-act="status"]');if(!sel)return;
+ var tr=sel.closest('tr');var id=+tr.getAttribute('data-id');var l=leads.filter(function(x){return x.id===id})[0];if(!l)return;
+ var nv=sel.value;l.status=nv;l.updated=Date.now();
+ if(nv==='sold'&&(!l.next)){l.next=''}
+ if(nv==='no'||nv==='sold'){l.next=''}
+ else if(ACTIVE.indexOf(nv)>=0){if(!l.next||l.next<todayISO()){var add=(nv==='msg'||nv==='seen')?2:(nv==='called'?3:1);l.next=addDays(todayISO(),add)}}
+ save();renderAll();
+ var st=ST[nv];toast('Статус: '+st.n+(l.next&&ACTIVE.indexOf(nv)>=0?' · следующий контакт '+fmtDate(l.next):''));
+ if(nv==='sold'&&!Number(l.amount)){openModal(l)}
+});
+
+/* ================= МОДАЛКА ================= */
+var editId=null;
+function fillOpts(){
+ fillSelect($('#fCity'),'Все города',CITIES);
+ fillSelect($('#lCity'),'— выберите —',CITIES);
+ $('#lSource').innerHTML=SOURCES.map(function(s){return '<option>'+esc(s)+'</option>'}).join('');
+ $('#lSvc').innerHTML=SVC_SUM.map(function(s){return '<option value="'+s[0]+'">'+esc(s[1])+'</option>'}).join('');
+ $('#lSite').innerHTML=SITES.map(function(s){return '<option>'+esc(s)+'</option>'}).join('');
+ $('#lStatus').innerHTML=STATUSES.map(function(s){return '<option value="'+s.id+'">'+esc(s.n)+'</option>'}).join('');
+ var dl=$('#cityList');if(dl)dl.innerHTML=CITIES.map(function(c){return '<option value="'+esc(c)+'">'}).join('');
+ $('#sCity').innerHTML=CITIES.filter(function(c){return c!=='Другой'}).concat(['Воронеж']).filter(function(c,i,a){return a.indexOf(c)===i}).map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
+}
+function openModal(l){
+ fillOpts();editId=l?l.id:null;
+ $('#mTitle').textContent=l?'Лид: '+(l.company||''):'Новый лид';
+ $('#mSub').textContent=l?'Измените нужные поля и нажмите «Сохранить».':'Заполните, что знаете. Поля со * обязательны.';
+ $('#lCompany').value=l?(l.company||''):'';$('#lCity').value=l?(l.city||SETTINGS.lastCity||'Рязань'):(SETTINGS.lastCity||'Рязань');
+ if(!$('#lCity').value)$('#lCity').value='Рязань';
+ $('#lSource').value=l?(l.source||'2ГИС'):'2ГИС';$('#lLink').value=l?(l.link||''):'';$('#lPhone').value=l?(l.phone||''):'';
+ $('#lSvc').value=l?(l.svc||'furniture'):'furniture';$('#lSite').value=l?(l.site||'нет'):'нет';$('#lPrio').value=l?(l.prio||'A'):'A';
+ $('#lStatus').value=l?(l.status||'new'):'new';$('#lNext').value=l?(l.next||''):'';$('#lAmount').value=(l&&l.amount)?l.amount:'';
+ $('#lSoldOn').value=(l&&l.soldOn)?l.soldOn:'';$('#lNote').value=l?(l.note||''):'';
+ $('#mDel').classList.toggle('hidden',!l);$('#overlay').classList.add('show');setTimeout(function(){$('#lCompany').focus()},60);
+}
+function closeModal(){$('#overlay').classList.remove('show');editId=null}
+$('#addBtn').addEventListener('click',function(){openModal(null)});
+$('#mCancel').addEventListener('click',closeModal);
+$('#overlay').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+$$('.quick button').forEach(function(b){b.addEventListener('click',function(){var n=+b.getAttribute('data-next');$('#lNext').value=n>0?addDays(todayISO(),n):''})});
+$('#mSave').addEventListener('click',function(){
+ var company=$('#lCompany').value.trim();
+ if(!company){$('#lCompany').classList.add('err-in');$('#lCompany').focus();toast('Укажите название компании');return}
+ $('#lCompany').classList.remove('err-in');
+ var st=$('#lStatus').value,next=$('#lNext').value||'';
+ if(st==='no'||st==='sold')next='';
+ if(ACTIVE.indexOf(st)>=0&&!next){next=addDays(todayISO(),st==='msg'||st==='seen'?2:1);$('#lNext').value=next}
+ var data={company:company,city:$('#lCity').value,source:$('#lSource').value,link:$('#lLink').value.trim(),phone:$('#lPhone').value.trim(),svc:$('#lSvc').value,site:$('#lSite').value,prio:$('#lPrio').value,status:st,next:next,note:$('#lNote').value.trim(),amount:Number($('#lAmount').value)||0,soldOn:$('#lSoldOn').value||'',updated:Date.now()};
+ var wasEdit=!!editId;
+ if(editId){var l=leads.filter(function(x){return x.id===editId})[0];if(l){for(var k in data)l[k]=data[k]}}
+ else{data.id=uid();data.created=Date.now();leads.unshift(data)}
+ SETTINGS.lastCity=data.city;saveSettings();save();closeModal();renderAll();toast(wasEdit?'Сохранено':'Лид добавлен: '+company);
+});
+$('#mDel').addEventListener('click',function(){if(editId&&confirm('Удалить этот лид?')){leads=leads.filter(function(x){return x.id!==editId});save();closeModal();renderAll();toast('Лид удалён')}});
+
+/* ================= CSV ================= */
+function csvCell(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'}
+$('#expBtn').addEventListener('click',function(){
+ if(!leads.length){toast('Пока нечего выгружать');return}
+ var head=['Компания','Город','Источник','Ссылка','Телефон','Что чистят','Сайт','Приоритет','Статус','Следующий контакт','Сумма','Дата продажи','Заметка'];
+ var lines=[head.map(csvCell).join(';')];
+ leads.forEach(function(l){lines.push([l.company,l.city,l.source,l.link,l.phone,SVC_NAME[l.svc]||'',l.site,l.prio,stName(l.status),l.next?fmtDateFull(l.next):'',l.amount||'',l.soldOn?fmtDateFull(l.soldOn):'',l.note].map(csvCell).join(';'))});
+ var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+ var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='лиды-химчистки-'+todayISO()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},800);
+ toast('Файл скачан — это резервная копия лидов');
+});
+function parseCSV(text){
+ text=String(text||'').replace(/^\uFEFF/,'');var rows=[],row=[],cell='',q=false,i=0;
+ while(i<text.length){var ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+  else if(ch==='"')q=true;
+  else if(ch===';'||ch===','){row.push(cell);cell=''}
+  else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+  else if(ch!=='\r')cell+=ch;
+  i++}
+ if(cell!==''||row.length){row.push(cell);rows.push(row)}
+ return rows.filter(function(r){return r.some(function(c){return String(c).trim()!==''})});
+}
+function parseDateRus(s){s=String(s||'').trim();if(!s)return '';var m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(m)return m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;return ''}
+$('#impFile').addEventListener('change',function(){
+ var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){
+  try{
+   var rows=parseCSV(String(fr.result||''));if(rows.length<2){toast('В файле нет строк с лидами');return}
+   var head=rows[0].map(function(h){return String(h).trim().toLowerCase()});
+   var hasHead=head.indexOf('компания')>=0;var idx=function(name,fallback){var p=head.indexOf(name);return p>=0?p:fallback};
+   var iC=idx('компания',0),iCity=idx('город',1),iSrc=idx('источник',2),iLink=idx('ссылка',3),iPhone=idx('телефон',4),iSvc=idx('что чистят',5),iSite=idx('сайт',6),iPr=idx('приоритет',7),iSt=idx('статус',8),iNext=idx('следующий контакт',9),iAm=idx('сумма',10),iSold=idx('дата продажи',11),iNote=idx('заметка',12);
+   var svcByName={};SVC_SUM.forEach(function(s){svcByName[s[1].toLowerCase()]=s[0]});
+   var stByName={};STATUSES.forEach(function(s){stByName[s.n.toLowerCase()]=s.id;stByName[s.id]=s.id});
+   var added=0,start=hasHead?1:0;
+   for(var i=start;i<rows.length;i++){
+    var r=rows[i];var company=String(r[iC]||'').trim();if(!company)continue;
+    var svcTxt=String(r[iSvc]||'').trim().toLowerCase(),siteTxt=String(r[iSite]||'').trim().toLowerCase(),stTxt=String(r[iSt]||'').trim().toLowerCase();
+    var prio=String(r[iPr]||'A').trim().toUpperCase();if(['A','B','C'].indexOf(prio)<0)prio='A';
+    var city=String(r[iCity]||'').trim();if(CITIES.indexOf(city)<0)city=city||'Другой';
+    var src=String(r[iSrc]||'').trim();if(SOURCES.indexOf(src)<0){var sl=src.toLowerCase();src=/вк|vk/.test(sl)?'ВКонтакте':(/яндекс|я\.карты/.test(sl)?'Яндекс.Карты':(/2гис/.test(sl)?'2ГИС':(/авито/.test(sl)?'Авито':(/telegram|телеграм/.test(sl)?'Telegram':(/insta/.test(sl)?'Instagram':'Другое')))))}
+    var stId=stByName[stTxt]||'new';
+    var site=SITES.filter(function(s){return s.toLowerCase()===siteTxt})[0]||(/калькул|есть/.test(siteTxt)?(siteTxt.indexOf('без')>=0?'есть, без калькулятора':'есть с калькулятором'):'нет');
+    leads.push({id:uid(),company:company,city:city,source:src,link:String(r[iLink]||'').trim(),phone:String(r[iPhone]||'').trim(),svc:svcByName[svcTxt]||(svcTxt.indexOf('ковр')>=0?'carpets':(svcTxt.indexOf('матрас')>=0?'mattresses':(svcTxt.indexOf('подуш')>=0?'pillows':(svcTxt.indexOf('клин')>=0?'cleaning':(svcTxt.indexOf('одежд')>=0?'clothes':'furniture'))))),site:site,prio:prio,status:stId,next:parseDateRus(r[iNext]),note:String(r[iNote]||'').trim(),amount:Number(String(r[iAm]||'').replace(/[^0-9.]/g,''))||0,soldOn:parseDateRus(r[iSold]),created:Date.now(),updated:Date.now()});added++;
+   }
+   save();renderAll();toast('Импортировано лидов: '+added);
+  }catch(err){toast('Не получилось прочитать файл: '+err.message)}
+  this.value='';
+ }.bind(this);
+ fr.readAsText(f,'utf-8');
+});
+
+/* ================= СООБЩЕНИЯ ================= */
+var MSG_BASE='Сделал калькулятор для химчистки: клиент выбирает, что чистить, ткань и сложность загрязнения, сразу видит цену и отправляет вам готовую смету в Telegram, ВКонтакте или MAX. Фото загрязнений досылает следом в тот же чат. ';
+var SITE_TAILS={
+ 'нет':'Сайт для него не нужен — достаточно ссылки, её можно давать клиентам в ВК, на Авито или в карточках.',
+ 'есть, без калькулятора':'Калькулятор можно поставить на ваш сайт — отдельной страницей или кнопкой «Рассчитать стоимость».',
+ 'есть с калькулятором':'Вижу, у вас на сайте уже есть расчёт — если он вас устраивает, отлично. Мой можно просто сравнить: клиент видит 3D-мебель, выбирает ткань и загрязнения, а заявка сразу приходит вам в мессенджер. Понравится больше — заменим ваш на этот.'
+};
+function siteKey(v){v=String(v||'нет').toLowerCase();if(v.indexOf('без')>=0)return 'есть, без калькулятора';if(v.indexOf('калькул')>=0)return 'есть с калькулятором';return 'нет'}
+function msgCard(id,title,sub,text){return '<div class="msg"><div class="mh"><b>'+esc(title)+'<small>'+esc(sub)+'</small></b><button class="copybtn" type="button" data-copy="'+id+'">Скопировать</button></div><pre id="'+id+'">'+esc(text)+'</pre></div>'}
+function afterPrice(price){return 'Разово '+price+' — это настройка под ваше название, цены и контакты, без абонплаты. Всё сделаю сам: подставлю цены, помогу выложить и покажу, где смотреть заявки. Пришлите прайс — пришлю ссылку посмотреть на ваших ценах.'}
+function renderMsgs(){
+ var urlRaw=$('#gUrl').value.trim(),link=urlRaw||'[ВСТАВЬТЕ ССЫЛКУ НА ДЕМО]';
+ var priceRaw=$('#gPrice').value.trim(),price=priceRaw||'3 900 ₽';
+ var site=siteKey($('#gSite').value);
+ SETTINGS.price=priceRaw;SETTINGS.demoUrl=urlRaw;SETTINGS.lastSite=site;saveSettings();
+ var blk=MSG_BASE+(SITE_TAILS[site]||SITE_TAILS['нет']),tail='Вот демо: '+link+' — цены пока для примера. ';
+ var cards=[];
+ cards.push({title:'Про цену',q:'Здравствуйте! Подскажите, если клиент хочет почистить диван — он у вас может сам посмотреть цену или пишет вам?',e:'Если откликнется — настрою под ваше название и цены.'});
+ if(site!=='нет')cards.push({title:'Про сайт',q:'Здравствуйте! Увидел у вас сайт. Подскажите, цену клиенты узнают там или уже в переписке?',e:'Если заинтересует — подставлю ваши цены.'});
+ cards.push({title:'Про сбор данных',q:'Здравствуйте! Когда спрашивают цену на диван, вы собираете фото, размер и адрес отдельно?',e:'Если понравится — всё настрою под вас.'});
+ var h='';
+ cards.forEach(function(c,i){h+=msgCard('mfirst'+i,(i+1)+'. '+c.title,'первое сообщение',c.q+'\n\n'+blk+'\n\n'+tail+c.e)});
+ $('#msgList').innerHTML=h;
+ var f='';
+ f+=msgCard('mShow','После «интересно / расскажите»','ответ на ответ','Спасибо, что посмотрели! Если что-то захочется поменять — скажите. А чтобы посмотреть на своих ценах, пришлите прайс или просто назовите цены по предметам и название компании — подставлю и пришлю ссылку.');
+ f+=msgCard('mYes','После «сколько стоит?»','называем цену и что входит',afterPrice(price));
+ f+=msgCard('mRem1','Напоминание — вариант 1','через 2–3 дня, если молчат','Здравствуйте! Я вам отправлял ссылку на страницу с расчётом стоимости чистки — вдруг не заметили. Гляньте, если интересно: '+link+'.');
+ f+=msgCard('mRem2','Напоминание — вариант 2','через 2–3 дня, если молчат','Здравствуйте! Напомню о себе: страница с расчётом, которую я присылал, ещё актуальна. Если хотите — подставлю ваши цены и название, посмотрите, как будет у вас.');
+ $('#msgFollow').innerHTML=f;
+}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.copybtn');if(!b)return;var id=b.getAttribute('data-copy');var el=document.getElementById(id);if(!el)return;copyText(el.textContent,'Текст скопирован — вставляйте в сообщение',b)});
+function openTemplateFor(l){
+ showTab('msgs');
+ var sk=siteKey(l.site);$('#gSite').value=sk;SETTINGS.lastSite=sk;saveSettings();renderMsgs();
+ setTimeout(function(){var y=document.getElementById('msgList');if(y&&y.scrollIntoView)y.scrollIntoView({block:'start'})},60);
+ if(l.status==='new'){l.status='msg';l.updated=Date.now();if(!l.next){l.next=addDays(todayISO(),2)}save();renderAll();toast('Статус: Написал · следующий контакт '+fmtDate(l.next))}
+}
+function initMsgs(){
+ $('#gPrice').value=SETTINGS.price||'3 900 ₽';$('#gUrl').value=SETTINGS.demoUrl||'';
+ if(SETTINGS.lastSite&&SITE_TAILS[SETTINGS.lastSite])$('#gSite').value=SETTINGS.lastSite;
+ ['gPrice','gUrl'].forEach(function(id){document.getElementById(id).addEventListener('input',renderMsgs)});
+ $('#gSite').addEventListener('change',renderMsgs);
+ renderMsgs();
+}
+
+/* ================= ПОИСК ================= */
+var QUERIES=['химчистка мебели {c}','чистка дивана {c}','химчистка ковров {c}','чистка матрасов {c}','чистка подушек {c}','выездная химчистка мебели {c}','химчистка на дому {c}','чистка мягкой мебели {c}','клининг {c}','химчистка кровати {c}','чистка ковра на дому {c}'];
+function renderQueries(){
+ var c=$('#sCity').value||'Рязань';
+ $('#qchips').innerHTML=QUERIES.map(function(q){var t=q.replace('{c}',c);return '<button type="button" class="qchip" data-q="'+esc(t)+'">'+esc(t)+'</button>'}).join('');
+}
+$('#sCity').addEventListener('change',function(){SETTINGS.searchCity=this.value;saveSettings();renderQueries()});
+$('#qchips').addEventListener('click',function(e){var b=e.target.closest('.qchip');if(!b)return;copyText(b.getAttribute('data-q'),'Скопировано: '+b.getAttribute('data-q'))});
+$('#copyAllQ').addEventListener('click',function(){var c=$('#sCity').value||'Рязань';copyText(QUERIES.map(function(q){return q.replace('{c}',c)}).join('\n'),'Все запросы для города скопированы')});
+
+/* ================= СТАРТ ================= */
+fillOpts();initMsgs();
+$('#sCity').value=SETTINGS.searchCity||'Рязань';if(!$('#sCity').value)$('#sCity').value='Рязань';
+renderQueries();renderAll();
+window.SELLER={get leads(){return leads},save:save,renderAll:renderAll,renderMsgs:renderMsgs,parseCSV:parseCSV};
+})();
+</script>
+</body>
+</html>
