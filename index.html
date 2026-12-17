@@ -49,6 +49,13 @@ main{padding-top:18px}
 .chip:hover{background:#e3e9ee}
 .chip.on{background:#0e7a44;color:#fff;box-shadow:0 4px 12px rgba(14,122,68,.25)}
 .chip .n{opacity:.75;font-weight:700;margin-left:4px}
+/* city tabs */
+.citytabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.citytab{border:1px solid #dfe5ec;background:#fff;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700;color:#465262;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s;display:inline-flex;align-items:center;gap:6px}
+.citytab:hover{border-color:#0e7a44;color:#0e7a44;background:#f3faf6}
+.citytab.on{background:#0e7a44;color:#fff;border-color:#0e7a44;box-shadow:0 6px 16px rgba(14,122,68,.25)}
+.citytab .n{font-weight:800;font-size:12px;opacity:.7}
+.citytab.on .n{opacity:.9}
 .filelabel{cursor:pointer}
 .filelabel input{display:none}
 /* ---------- table ---------- */
@@ -202,13 +209,13 @@ ul.crit b{color:#1d1d1f}
 
 <!-- ================= ЛИДЫ ================= -->
 <section id="tab-leads">
+<div class="citytabs" id="cityTabs"></div>
 <div class="stats" id="stats"></div>
 
 <div class="card">
 <div class="toolbar">
 <button class="btn btn-main" id="addBtn">+ Добавить лид</button>
 <input type="text" id="q" placeholder="Поиск: компания, телефон, заметка…">
-<select id="fCity"><option value="">Все города</option></select>
 <select id="fPrio"><option value="">Любой приоритет</option><option value="A">Только A — идеальные</option><option value="B">Только B</option><option value="C">Только C</option></select>
 <label class="btn btn-ghost filelabel">Импорт CSV<input type="file" id="impFile" accept=".csv,text/csv"></label>
 <button class="btn btn-ghost" id="expBtn">Экспорт CSV</button>
@@ -479,8 +486,18 @@ function showTab(id){
 }
 
 /* ================= ТАБЛИЦА ЛИДОВ ================= */
-var filter={status:'all',city:'',prio:'',q:''};
+var filter={status:'all',city:(SETTINGS.activeCity||'Рязань'),prio:'',q:''};
 function isDue(l){if(!l.next)return false;if(ACTIVE.indexOf(l.status)<0)return false;return l.next<=todayISO()}
+function cityPool(){return filter.city&&filter.city!=='all'?leads.filter(function(l){return l.city===filter.city}):leads}
+function renderCityTabs(){
+ var el=$('#cityTabs');if(!el)return;
+ var cities=[];CITIES.forEach(function(c){if(leads.some(function(l){return l.city===c}))cities.push(c)});
+ leads.forEach(function(l){if(l.city&&cities.indexOf(l.city)<0&&CITIES.indexOf(l.city)<0)cities.push(l.city)});
+ if(filter.city&&filter.city!=='all'&&cities.indexOf(filter.city)<0)cities.push(filter.city);
+ var h='<button type="button" class="citytab'+(filter.city==='all'?' on':'')+'" data-city="all">Все города<span class="n">'+leads.length+'</span></button>';
+ cities.forEach(function(c){var n=leads.filter(function(l){return l.city===c}).length;h+='<button type="button" class="citytab'+(filter.city===c?' on':'')+'" data-city="'+esc(c)+'">'+esc(c)+'<span class="n">'+n+'</span></button>'});
+ el.innerHTML=h;
+}
 function filteredLeads(){
  var q=(filter.q||'').toLowerCase().trim();
  return leads.filter(function(l){
@@ -497,9 +514,9 @@ function filteredLeads(){
  });
 }
 function renderStats(){
- var today=todayISO(),total=leads.length,due=0,sold=0,sum=0;
- leads.forEach(function(l){if(l.status==='sold'){sold++;sum+=Number(l.amount)||0}if(isDue(l))due++});
- var by={};leads.forEach(function(l){by[l.status]=(by[l.status]||0)+1});
+ var today=todayISO(),base=cityPool(),total=base.length,due=0,sold=0,sum=0;
+ base.forEach(function(l){if(l.status==='sold'){sold++;sum+=Number(l.amount)||0}if(isDue(l))due++});
+ var by={};base.forEach(function(l){by[l.status]=(by[l.status]||0)+1});
  var html='';
  html+='<div class="stat"><small>Всего лидов</small><b>'+total+'</b><span>в базе</span></div>';
  html+='<div class="stat hot"><small>Пора связаться</small><b>'+due+'</b><span>сегодня и просрочено</span></div>';
@@ -517,7 +534,8 @@ function renderTable(){
  if(!leads.length){
   $('#tblWrap').innerHTML='<div class="empty card" style="box-shadow:none;border:1px dashed #d7dee5"><b>Пока пусто — добавьте первый лид</b><p>Найдите химчистку в 2ГИС, Яндекс.Картах, Авито или ВКонтакте и нажмите «+ Добавить лид». Всё, что добавите, сохранится в этом браузере.</p></div>';
  }else if(!list.length){
-  $('#tblWrap').innerHTML='<div class="empty card" style="box-shadow:none;border:1px dashed #d7dee5"><b>Под фильтр ничего не подходит</b><p>Сбросьте фильтры или измените запрос.</p></div>';
+  var cityEmpty=filter.city&&filter.city!=='all'&&!leads.some(function(l){return l.city===filter.city});
+  $('#tblWrap').innerHTML=cityEmpty?'<div class="empty card" style="box-shadow:none;border:1px dashed #d7dee5"><b>В городе '+esc(filter.city)+' пока пусто</b><p>Нажмите «+ Добавить лид» — город подставится автоматически.</p></div>':'<div class="empty card" style="box-shadow:none;border:1px dashed #d7dee5"><b>Под фильтр ничего не подходит</b><p>Сбросьте фильтры или измените запрос.</p></div>';
  }else{
   var rows=list.map(function(l){
    var st=ST[l.status]||ST.new, diff=l.next?dayDiff(l.next):null;
@@ -544,11 +562,17 @@ function fillSelect(sel,placeholder,arr){
  sel.innerHTML='<option value="">'+esc(placeholder)+'</option>'+arr.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('');
  if(cur)sel.value=cur;
 }
-function renderAll(){renderStats();renderTable();renderLimits()}
+function renderAll(){renderCityTabs();renderStats();renderTable();renderLimits()}
 
 $('#chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;filter.status=b.getAttribute('data-st');renderAll()});
 $('#q').addEventListener('input',function(){filter.q=this.value;renderAll()});
-$('#fCity').addEventListener('change',function(){filter.city=this.value||'';renderAll()});
+$('#cityTabs').addEventListener('click',function(e){
+ var b=e.target.closest('.citytab');if(!b)return;
+ filter.city=b.getAttribute('data-city')||'all';
+ SETTINGS.activeCity=filter.city;saveSettings();
+ var sc=$('#sCity');if(sc&&filter.city!=='all'){sc.value=filter.city;if(sc.value===filter.city){SETTINGS.searchCity=sc.value;saveSettings();if(typeof renderQueries==='function')renderQueries()}}
+ renderAll();
+});
 $('#fPrio').addEventListener('change',function(){filter.prio=this.value||'';renderAll()});
 
 function copyText(txt,okMsg,btn){
@@ -589,7 +613,6 @@ $('#tblWrap').addEventListener('change',function(e){
 /* ================= МОДАЛКА ================= */
 var editId=null;
 function fillOpts(){
- fillSelect($('#fCity'),'Все города',CITIES);
  fillSelect($('#lCity'),'— выберите —',CITIES);
  $('#lSource').innerHTML=SOURCES.map(function(s){return '<option>'+esc(s)+'</option>'}).join('');
  $('#lSvc').innerHTML=SVC_SUM.map(function(s){return '<option value="'+s[0]+'">'+esc(s[1])+'</option>'}).join('');
@@ -602,7 +625,8 @@ function openModal(l){
  fillOpts();editId=l?l.id:null;
  $('#mTitle').textContent=l?'Лид: '+(l.company||''):'Новый лид';
  $('#mSub').textContent=l?'Измените нужные поля и нажмите «Сохранить».':'Заполните, что знаете. Поля со * обязательны.';
- $('#lCompany').value=l?(l.company||''):'';$('#lCity').value=l?(l.city||SETTINGS.lastCity||'Рязань'):(SETTINGS.lastCity||'Рязань');
+ var defCity=(filter.city&&filter.city!=='all')?filter.city:(SETTINGS.lastCity||'Рязань');
+ $('#lCompany').value=l?(l.company||''):'';$('#lCity').value=l?(l.city||defCity):defCity;
  if(!$('#lCity').value)$('#lCity').value='Рязань';
  $('#lSource').value=l?(l.source||'2ГИС'):'2ГИС';$('#lLink').value=l?(l.link||''):'';$('#lPhone').value=l?(l.phone||''):'';
  $('#lSvc').value=l?(l.svc||'furniture'):'furniture';$('#lSite').value=l?(l.site||'нет'):'нет';$('#lPrio').value=l?(l.prio||'A'):'A';
