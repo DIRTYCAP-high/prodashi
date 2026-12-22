@@ -499,7 +499,7 @@ function filteredLeads(){
  return leads.filter(function(l){
   if(filter.status==='due'){if(!isDue(l))return false}
   else if(filter.status!=='all'){if(l.status!==filter.status)return false}
-  if(filter.city&&l.city!==filter.city)return false;
+  if(filter.city&&filter.city!=='all'&&l.city!==filter.city)return false;
   if(filter.prio&&l.prio!==filter.prio)return false;
   if(q){var hay=((l.company||'')+' '+(l.phone||'')+' '+(l.note||'')+' '+(l.city||'')+' '+(l.link||'')+' '+(l.source||'')).toLowerCase();if(hay.indexOf(q)<0)return false}
   return true;
@@ -541,9 +541,10 @@ function renderTable(){
    var nextTxt=l.next?(diff<0&&ACTIVE.indexOf(l.status)>=0?('просрочено на '+(-diff)+' дн.'):(diff===0?'сегодня':(diff===1?'завтра':fmtDate(l.next)+' ('+(diff>1?'через '+diff+' дн.':'')+')'))):'<span style="color:#9aa4b0;font-weight:500">—</span>';
    var phone=esc(l.phone||'—');if(/^[+0-9][0-9()\-\s]{5,}$/.test((l.phone||'').trim()))phone='<a href="tel:'+esc((l.phone||'').replace(/[^+0-9]/g,''))+'">'+phone+'</a>';
    var link=l.link?' · <a href="'+esc(l.link)+'" target="_blank" rel="noopener">ссылка ↗</a>':'';
+   var coName=esc(l.company||'Без названия');if(l.link)coName='<a href="'+esc(l.link)+'" target="_blank" rel="noopener" style="color:inherit" title="Открыть ссылку">'+coName+'</a>';
    var money=(l.status==='sold'&&l.amount)?' · <b style="color:#0e7a44">'+new Intl.NumberFormat('ru-RU').format(Number(l.amount))+' ₽</b>':'';
    return '<tr class="'+cls.trim()+'" data-id="'+l.id+'">'+
-    '<td class="co"><b>'+esc(l.company||'Без названия')+'</b><span>'+esc(l.city||'—')+' · '+esc(l.source||'—')+' · '+esc(SVC_NAME[l.svc]||'—')+(l.site?(' · сайт: '+esc(l.site)):'')+link+money+'</span>'+(l.note?'<span style="color:#8a94a0">'+esc(l.note.slice(0,90))+(l.note.length>90?'…':'')+'</span>':'')+'</td>'+
+    '<td class="co"><b>'+coName+'</b><span>'+esc(l.city||'—')+' · '+esc(l.source||'—')+' · '+esc(SVC_NAME[l.svc]||'—')+(l.site?(' · сайт: '+esc(l.site)):'')+link+money+'</span>'+(l.note?'<span style="color:#8a94a0">'+esc(l.note.slice(0,90))+(l.note.length>90?'…':'')+'</span>':'')+'</td>'+
     '<td class="phone">'+phone+(l.phone?'<button type="button" data-act="copyphone" title="Скопировать">⧉</button>':'')+'</td>'+
     '<td><span class="badge p'+esc(l.prio||'A')+'">'+esc(l.prio||'A')+'</span></td>'+
     '<td><select class="st-sel" data-act="status" style="background-color:'+st.c+'" title="Изменить статус">'+STATUSES.map(function(s){return '<option value="'+s.id+'"'+(s.id===l.status?' selected':'')+'>'+esc(s.n)+'</option>'}).join('')+'</select></td>'+
